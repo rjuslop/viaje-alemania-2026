@@ -1,561 +1,310 @@
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mercadillos Navideños Alemania 2026 · Travel Canvas</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Alemania 2026 🇩🇪 · Guía de Viaje</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
-          colors: {
-            canvas: '#0b0f19',
-            surface: '#131926',
-            card: '#1a2234',
-            cardHover: '#212b42',
-            borderSubtle: '#2a354d'
+          fontFamily: {
+            sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
           }
         }
       }
     }
   </script>
   <style>
-    /* Patrón de puntos tipo canvas infinito */
-    .canvas-bg {
-      background-color: #0b0f19;
-      background-image: radial-gradient(#243049 1px, transparent 1px);
-      background-size: 22px 22px;
-    }
-    /* Scrollbars limpios */
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #0b0f19; }
-    ::-webkit-scrollbar-thumb { background: #2a354d; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #3e4e70; }
+    body { -webkit-tap-highlight-color: transparent; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    #routeMap { height: 340px; width: 100%; border-radius: 1rem; z-index: 1; }
   </style>
 </head>
-<body class="bg-canvas text-slate-100 min-h-screen flex flex-col font-sans selection:bg-amber-500/30">
+<body class="bg-slate-50 text-slate-900 dark:bg-[#0c111d] dark:text-slate-100 min-h-screen pb-24 transition-colors duration-200">
 
-  <!-- Barra superior -->
-  <header class="sticky top-0 z-30 bg-surface/90 backdrop-blur-md border-b border-borderSubtle px-4 py-3">
-    <div class="max-w-[1800px] mx-auto flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <span class="text-2xl">🎄</span>
-        <div>
-          <h1 id="tripTitle" class="text-lg font-bold tracking-tight text-white">Alemania · Mercadillos Navideños 2026</h1>
-          <p id="tripSubtitle" class="text-xs text-slate-400">5 – 9 Dic · Valladolid → Düsseldorf → Bielefeld → Bremen → Osnabrück → Münster</p>
+  <!-- Cabecera compacta tipo App -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-[#111827]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-2xl mx-auto px-4 py-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">🇩🇪</span>
+          <div>
+            <h1 id="tripTitle" class="text-lg font-extrabold tracking-tight leading-tight">Alemania 2026</h1>
+            <p id="tripSubtitle" class="text-xs text-slate-500 dark:text-slate-400">5 – 9 dic · Mercadillos Navideños</p>
+          </div>
+        </div>
+
+        <!-- Acciones rápidas (Tema, Edición, JSON) -->
+        <div class="flex items-center gap-1.5">
+          <button onclick="toggleTheme()" id="themeBtn" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-sm hover:scale-105 transition" title="Cambiar tema día/noche">
+            🌙
+          </button>
+          <button onclick="toggleEditMode()" id="editBtn" class="px-2.5 py-1.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition">
+            ✏️ Editar
+          </button>
+          <div class="relative">
+            <button onclick="toggleMenu()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-sm font-bold" title="Opciones JSON">
+              ⋮
+            </button>
+            <div id="dropdownMenu" class="hidden absolute right-0 mt-2 w-48 rounded-2xl bg-white dark:bg-slate-800 shadow-xl border border-slate-200 dark:border-slate-700 py-1.5 text-xs z-50">
+              <button onclick="exportJSON(); toggleMenu()" class="w-full text-left px-4 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2">
+                <span>⬇️</span> Exportar JSON
+              </button>
+              <label class="w-full text-left px-4 py-2.5 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2 cursor-pointer">
+                <span>⬆️</span> Importar JSON
+                <input type="file" accept=".json" onchange="importJSON(event); toggleMenu()" class="hidden" />
+              </label>
+              <div class="border-t border-slate-200 dark:border-slate-700 my-1"></div>
+              <button onclick="resetData(); toggleMenu()" class="w-full text-left px-4 py-2.5 text-rose-600 dark:text-rose-400 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2">
+                <span>↺</span> Restaurar original
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- Controles y filtros -->
-      <div class="flex flex-wrap items-center gap-2">
-        <!-- Filtro de días -->
-        <select id="dayFilter" onchange="renderBoard()" class="bg-card border border-borderSubtle text-xs rounded-lg px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-amber-400">
-          <option value="all">Todos los días (5)</option>
-        </select>
-
-        <!-- Toggle Modo Edición -->
-        <button id="editToggleBtn" onclick="toggleEditMode()" class="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg border border-borderSubtle bg-card hover:bg-cardHover transition">
-          <span id="editDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
-          <span id="editLabel">Modo Edición: OFF</span>
-        </button>
-
-        <!-- Añadir Día (solo visible en modo edición) -->
-        <button id="addDayBtn" onclick="addNewDay()" class="hidden text-xs font-medium px-3 py-1.5 rounded-lg bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-600/30 transition">
-          + Añadir día
-        </button>
-
-        <!-- Exportar JSON -->
-        <button onclick="exportJSON()" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-500/40 hover:bg-amber-500/30 transition" title="Descargar archivo JSON con tus cambios">
-          ⬇ Exportar JSON
-        </button>
-
-        <!-- Importar JSON -->
-        <label class="cursor-pointer text-xs font-medium px-3 py-1.5 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-500/40 hover:bg-sky-500/30 transition" title="Cargar un archivo JSON guardado">
-          ⬆ Importar
-          <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
-        </label>
-
-        <!-- Resetear a datos iniciales -->
-        <button onclick="resetData()" class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-rose-500/10 text-rose-300 border border-rose-500/30 hover:bg-rose-500/20 transition" title="Restaurar itinerario original">
-          ↺ Reset
-        </button>
+      <!-- Barra de progreso del viaje -->
+      <div class="mt-2.5">
+        <div class="flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1">
+          <span>Progreso del viaje</span>
+          <span id="progressText">0% completado</span>
+        </div>
+        <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-amber-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
       </div>
     </div>
   </header>
 
-  <!-- Barra de resumen rápido / KPIs -->
-  <div class="bg-surface/50 border-b border-borderSubtle px-4 py-2 text-xs text-slate-300">
-    <div class="max-w-[1800px] mx-auto flex flex-wrap items-center justify-between gap-4">
-      <div class="flex flex-wrap items-center gap-4">
-        <span>✈️ <strong>Air Europa:</strong> UX1447 (Ida 15:05) · UX1448 (Vuelta 18:50)</span>
-        <span>🚗 <strong>Avis Düsseldorf:</strong> Seat León Manual · Reserva <code class="bg-card px-1.5 py-0.5 rounded text-amber-300">3205-2490-ES-1</code> · Tel: +49 211 4216747</span>
-        <span>🏠 <strong>Base:</strong> Casa Miguel (Bielefeld)</span>
-      </div>
-      <div id="progressSummary" class="text-slate-400 font-medium"></div>
+  <!-- Banner aviso Modo Edición -->
+  <div id="editBanner" class="hidden bg-amber-500/15 border-b border-amber-500/30 text-amber-800 dark:text-amber-200 text-xs py-2 px-4">
+    <div class="max-w-2xl mx-auto flex items-center justify-between">
+      <span>🛠️ <strong>Modo edición activo:</strong> puedes añadir, modificar o reordenar bloques.</span>
+      <button onclick="exportJSON()" class="underline font-bold ml-2 shrink-0">Guardar JSON</button>
     </div>
   </div>
 
-  <!-- Lienzo Canvas horizontal -->
-  <main class="flex-1 canvas-bg overflow-x-auto overflow-y-auto p-5">
-    <div id="boardContainer" class="flex items-start gap-5 min-w-max pb-8">
-      <!-- Columnas generadas por JS -->
-    </div>
+  <!-- Contenedor principal -->
+  <main id="appContent" class="max-w-2xl mx-auto px-4 pt-4 space-y-4">
+    <!-- Renderizado dinámico según pestaña activa -->
   </main>
 
-  <!-- Modal para editar / añadir tarjeta -->
-  <div id="cardModal" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-surface border border-borderSubtle rounded-xl w-full max-w-lg p-5 shadow-2xl">
-      <div class="flex items-center justify-between mb-4">
-        <h2 id="modalTitle" class="text-base font-bold text-white">Editar bloque</h2>
-        <button onclick="closeModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
-      </div>
-      <form id="cardForm" onsubmit="saveCardForm(event)" class="space-y-3 text-sm">
-        <input type="hidden" id="formDayId" />
-        <input type="hidden" id="formCardId" />
+  <!-- Barra de navegación inferior fija -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-[#111827]/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800">
+    <div class="max-w-2xl mx-auto grid grid-cols-5 py-1.5">
+      <button onclick="switchTab('hoy')" data-tab="hoy" class="nav-btn flex flex-col items-center justify-center py-1 text-slate-500 dark:text-slate-400">
+        <span class="text-lg leading-none">📍</span>
+        <span class="text-[11px] font-semibold mt-1">Hoy</span>
+      </button>
+      <button onclick="switchTab('dias')" data-tab="dias" class="nav-btn flex flex-col items-center justify-center py-1 text-slate-500 dark:text-slate-400">
+        <span class="text-lg leading-none">📅</span>
+        <span class="text-[11px] font-semibold mt-1">Días</span>
+      </button>
+      <button onclick="switchTab('ruta')" data-tab="ruta" class="nav-btn flex flex-col items-center justify-center py-1 text-slate-500 dark:text-slate-400">
+        <span class="text-lg leading-none">🗺️</span>
+        <span class="text-[11px] font-semibold mt-1">Ruta</span>
+      </button>
+      <button onclick="switchTab('dormir')" data-tab="dormir" class="nav-btn flex flex-col items-center justify-center py-1 text-slate-500 dark:text-slate-400">
+        <span class="text-lg leading-none">🏠</span>
+        <span class="text-[11px] font-semibold mt-1">Dormir</span>
+      </button>
+      <button onclick="switchTab('info')" data-tab="info" class="nav-btn flex flex-col items-center justify-center py-1 text-slate-500 dark:text-slate-400">
+        <span class="text-lg leading-none">ℹ️</span>
+        <span class="text-[11px] font-semibold mt-1">Info</span>
+      </button>
+    </div>
+  </nav>
 
-        <div class="grid grid-cols-3 gap-3">
+  <!-- Modal Edición / Creación de actividad -->
+  <div id="itemModal" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-2xl w-full max-w-lg p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="modalTitle" class="text-base font-bold">Editar actividad</h2>
+        <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-sm">✕</button>
+      </div>
+      <form id="itemForm" onsubmit="saveItemForm(event)" class="space-y-3 text-sm">
+        <input type="hidden" id="fDayId" />
+        <input type="hidden" id="fItemId" />
+
+        <div class="grid grid-cols-3 gap-2.5">
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Hora / Franja</label>
-            <input type="text" id="formTime" placeholder="Ej: 15:05 o Mañana" class="w-full bg-card border border-borderSubtle rounded-lg px-3 py-1.5 text-slate-100 focus:outline-none focus:border-amber-400" />
+            <label class="block text-xs font-medium text-slate-500 mb-1">Hora / Franja</label>
+            <input type="text" id="fTime" placeholder="15:05 / Tarde" class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm" />
           </div>
           <div class="col-span-2">
-            <label class="block text-xs text-slate-400 mb-1">Categoría</label>
-            <select id="formType" class="w-full bg-card border border-borderSubtle rounded-lg px-3 py-1.5 text-slate-100 focus:outline-none focus:border-amber-400">
-              <option value="transport">✈️ / 🚗 Transporte y Logística</option>
-              <option value="sightseeing">🏰 Ruta y Monumentos</option>
+            <label class="block text-xs font-medium text-slate-500 mb-1">Tipo de bloque</label>
+            <select id="fCategory" class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm">
               <option value="market">🎄 Mercadillo Navideño</option>
+              <option value="sightseeing">🏰 Ruta y Monumentos</option>
+              <option value="transport">✈️ / 🚗 Transporte y Coche</option>
               <option value="food">🥨 Gastronomía / Glühwein</option>
-              <option value="stay">🏠 Alojamiento / Base</option>
+              <option value="stay">🏠 Alojamiento</option>
             </select>
           </div>
         </div>
 
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Título</label>
-          <input type="text" id="formTitle" required placeholder="Ej: Castillo de Sparrenburg" class="w-full bg-card border border-borderSubtle rounded-lg px-3 py-1.5 text-slate-100 focus:outline-none focus:border-amber-400" />
+          <label class="block text-xs font-medium text-slate-500 mb-1">Título</label>
+          <input type="text" id="fTitle" required placeholder="Ej: Castillo de Sparrenburg" class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm" />
         </div>
 
         <div>
-          <label class="block text-xs text-slate-400 mb-1">Descripción / Notas</label>
-          <textarea id="formDesc" rows="3" placeholder="Detalles, consejos, reservas..." class="w-full bg-card border border-borderSubtle rounded-lg px-3 py-1.5 text-slate-100 focus:outline-none focus:border-amber-400"></textarea>
+          <label class="block text-xs font-medium text-slate-500 mb-1">Detalles y recomendaciones</label>
+          <textarea id="fDesc" rows="3" placeholder="Horarios, qué ver, consejos..." class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm"></textarea>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Enlace Google Maps (opcional)</label>
-            <input type="url" id="formMapUrl" placeholder="https://www.google.com/maps/..." class="w-full bg-card border border-borderSubtle rounded-lg px-3 py-1.5 text-slate-100 focus:outline-none focus:border-amber-400" />
+            <label class="block text-xs font-medium text-slate-500 mb-1">Enlace Google Maps</label>
+            <input type="url" id="fMapUrl" placeholder="https://www.google.com/maps/..." class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm" />
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Coste / Duración (opcional)</label>
-            <input type="text" id="formTag" placeholder="Ej: 285€ o 2,5 - 3h" class="w-full bg-card border border-borderSubtle rounded-lg px-3 py-1.5 text-slate-100 focus:outline-none focus:border-amber-400" />
+            <label class="block text-xs font-medium text-slate-500 mb-1">Etiqueta (duración/precio)</label>
+            <input type="text" id="fBadge" placeholder="Ej: Ruta 2,5-3h" class="w-full rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm" />
           </div>
         </div>
 
-        <div class="flex justify-end gap-2 pt-3 border-t border-borderSubtle">
-          <button type="button" onclick="closeModal()" class="px-4 py-1.5 rounded-lg bg-card hover:bg-cardHover text-slate-300 text-xs font-medium">Cancelar</button>
-          <button type="submit" class="px-4 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">Guardar cambios</button>
+        <div class="flex justify-end gap-2 pt-3">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">Guardar</button>
         </div>
       </form>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'alemania_navidad_2026_v1';
+    const STORAGE_KEY = 'alemania_2026_app_v2';
+    const THEME_KEY = 'alemania_2026_theme';
 
-    // Datos iniciales extraídos del documento del viaje
-    const DEFAULT_TRIP = {
-      title: "Alemania · Mercadillos Navideños 2026",
-      subtitle: "5 – 9 Dic · Valladolid → Düsseldorf → Bielefeld → Bremen → Osnabrück → Münster",
+    const DEFAULT_DATA = {
+      title: "Alemania 2026",
+      subtitle: "5 – 9 dic · Mercadillos Navideños",
+      stays: [
+        {
+          id: "stay-1",
+          nights: "4 noches (Sáb 5 → Mié 9 dic)",
+          name: "Casa Miguel · Bielefeld",
+          location: "Bielefeld, Renania del Norte-Westfalia",
+          notes: "Base de operaciones para todo el viaje. Desde aquí salen las excursiones en coche a Bad Salzuflen (20 min), Osnabrück (45 min), Münster (1 h) y Bremen (1 h 45 min).",
+          mapUrl: "https://www.google.com/maps/search/?api=1&query=Bielefeld+Zentrum"
+        }
+      ],
+      logistics: {
+        flights: [
+          {
+            dir: "🛫 Ida · Sábado 5 dic",
+            route: "Madrid (MAD T1) → Düsseldorf (DUS)",
+            code: "UX1447 · Air Europa",
+            schedule: "15:05 → 17:45 · ~2h40",
+            extra: "Bus Alsa Valladolid 09:30 → Madrid T4 (12:20). Precio vuelos i/v: 285 €."
+          },
+          {
+            dir: "🛬 Vuelta · Miércoles 9 dic",
+            route: "Düsseldorf (DUS) → Madrid (MAD T1)",
+            code: "UX1448 · Air Europa",
+            schedule: "18:50 → 21:35 · ~2h45",
+            extra: "Alsa vuelta a Valladolid: Opción 1 (22:30 → 00:45) · Opción 2 (23:00 → 01:45)."
+          }
+        ],
+        car: {
+          company: "Avis · Aeropuerto Düsseldorf",
+          bookingRef: "3205-2490-ES-1",
+          vehicle: "Seat León · Manual · Km ilimitados",
+          price: "153,11 € (101,87 € + 51,24 €)",
+          pickup: "Sáb 5 dic · 18:30",
+          dropoff: "Mié 9 dic · 16:30 (salir de Düsseldorf centro ~15:30)",
+          address: "Terminal-Ring 1, Düsseldorf, 40474",
+          phone: "+49 211 4216747",
+          mapUrl: "https://www.google.com/maps/search/?api=1&query=Avis+Terminal-Ring+1+Duesseldorf+40474"
+        },
+        tips: [
+          { icon: "🍷", title: "Glühwein y taza (Pfand)", text: "Al pedir vino caliente te cobran ~3-4 € extra de depósito por la taza decorada. Si la devuelves en el puesto te reembolsan el dinero; si te gusta, quédatela de recuerdo." },
+          { icon: "💶", title: "Efectivo en puestos", text: "Aunque en tiendas y restaurantes aceptan tarjeta, muchos puestos pequeños de salchichas (Bratwurst) y Glühwein en los mercadillos solo aceptan efectivo." },
+          { icon: "🚗", title: "Autobahn y aparcamiento", text: "Entre Bielefeld, Bremen, Osnabrück y Münster te moverás por las A2, A1 y A33. En el centro de las ciudades busca los carteles 'Parkhaus' (parkings cubiertos)." },
+          { icon: "🧣", title: "Frío húmedo por la tarde", text: "Anochece sobre las 16:15 h en diciembre. Lleva calzado con suela aislante y guantes para estar parado en las plazas al caer la noche." }
+        ]
+      },
       days: [
         {
-          id: "day-1",
-          date: "Sábado 5 Dic",
+          id: "d1",
+          isoDate: "2026-12-05",
+          shortLabel: "Sáb 5",
+          fullTitle: "Sábado 5 dic · Llegada y Bielefeld",
           city: "Valladolid → Düsseldorf → Bielefeld",
-          summary: "Viaje de ida, recogida de coche y primer mercadillo nocturno",
-          cards: [
-            { id: "c1-1", time: "09:30", type: "transport", title: "Salida Alsa Valladolid", desc: "Llegada prevista al Aeropuerto Madrid T4 a las 12:20 h. Traslado a T1.", mapUrl: "", tag: "2h 50m", done: false },
-            { id: "c1-2", time: "15:05", type: "transport", title: "Vuelo Madrid → Düsseldorf (UX1447)", desc: "Air Europa desde Terminal 1 Madrid. Aterrizaje en Düsseldorf a las 17:45 h.", mapUrl: "", tag: "285€", done: false },
-            { id: "c1-3", time: "18:30", type: "transport", title: "Recogida Coche Alquiler Avis", desc: "Seat León manual, km ilimitados. Reserva: 3205-2490-ES-1. Dirección: Terminal-Ring 1, 40474 Düsseldorf. Tel: +49 211 4216747", mapUrl: "https://www.google.com/maps/search/?api=1&query=Avis+Terminal-Ring+1+Duesseldorf+40474", tag: "153,11€", done: false },
-            { id: "c1-4", time: "19:00", type: "transport", title: "Conducción a Bielefeld", desc: "Trayecto por autopista (180 km, aprox. 2 horas) hasta Casa Miguel en Bielefeld (llegada ~21:00 h).", mapUrl: "https://www.google.com/maps/dir/D%C3%BCsseldorf+Airport/Bielefeld", tag: "180 km · 2h", done: false },
-            { id: "c1-5", time: "21:00", type: "market", title: "Casa Miguel + Mercadillo Nocturno Bielefeld", desc: "Estirar las piernas en el centro (cierra 21:00–22:00 h). Cena rápida en puestos: Bratwurst, champiñones salteados o Reibekuchen con Glühwein en Alter Markt o Klosterplatz.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Alter+Markt+Bielefeld", tag: "Cena puestos", done: false }
+          coords: [[51.2895, 6.7668], [52.0211, 8.5325]],
+          highlight: "Recogida del Seat León en Düsseldorf y estreno nocturno en el mercadillo de Bielefeld.",
+          items: [
+            { id: "i1-1", time: "09:30", category: "transport", title: "Bus Alsa Valladolid → Madrid T4", desc: "Llegada prevista a la T4 a las 12:20 h. Traslado interno hacia la Terminal 1 para el vuelo.", mapUrl: "", badge: "2h 50m", done: false },
+            { id: "i1-2", time: "15:05", category: "transport", title: "Vuelo Madrid → Düsseldorf (UX1447)", desc: "Air Europa desde Madrid T1. Aterrizaje en Düsseldorf a las 17:45 h.", mapUrl: "", badge: "285 € i/v", done: false },
+            { id: "i1-3", time: "18:30", category: "transport", title: "Recogida coche Avis · Seat León", desc: "Reserva 3205-2490-ES-1. Manual, km ilimitados (153,11 €). Terminal-Ring 1, 40474 Düsseldorf. Tel: +49 211 4216747.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Avis+Terminal-Ring+1+Duesseldorf+40474", badge: "153,11 €", done: false },
+            { id: "i1-4", time: "19:00", category: "transport", title: "Ruta en coche a Bielefeld", desc: "180 km por autopista (aprox. 2 horas) hasta Casa Miguel en Bielefeld (llegada sobre las 21:00 h).", mapUrl: "https://www.google.com/maps/dir/D%C3%BCsseldorf+Airport/Bielefeld", badge: "180 km · 2h", done: false },
+            { id: "i1-5", time: "21:00", category: "market", title: "Casa Miguel + Mercadillo nocturno Bielefeld", desc: "Estira las piernas en el centro (cierra 21:00–22:00 h). Cena rápida en puestos: Bratwurst, champiñones salteados o Reibekuchen con Glühwein en Alter Markt o Klosterplatz.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Alter+Markt+Bielefeld", badge: "Cena puestos", done: false }
           ]
         },
         {
-          id: "day-2",
-          date: "Domingo 6 Dic",
+          id: "d2",
+          isoDate: "2026-12-06",
+          shortLabel: "Dom 6",
+          fullTitle: "Domingo 6 dic · Bielefeld y Bad Salzuflen",
           city: "Bielefeld & Bad Salzuflen",
-          summary: "Mañana monumental en Bielefeld y tarde de entramado de madera en Bad Salzuflen",
-          cards: [
-            { id: "c2-1", time: "Mañana", type: "sightseeing", title: "Castillo de Sparrenburg (Bielefeld)", desc: "Recorrido gratuito por murallas y patios con vistas panorámicas del bosque de Teutoburgo (subida opcional a torre de 120 escalones).", mapUrl: "https://www.google.com/maps/search/?api=1&query=Sparrenburg+Bielefeld", tag: "Ruta 2,5-3h", done: false },
-            { id: "c2-2", time: "Mediodía", type: "sightseeing", title: "Altstädter Nicolaikirche y Alter Markt", desc: "Descenso a pie (15 min) hacia el casco antiguo pasando por la iglesia gótica de San Nicolás hasta las fachadas renacentistas del Weser (Casa Crüwell).", mapUrl: "https://www.google.com/maps/search/?api=1&query=Altstaedter+Nicolaikirche+Bielefeld", tag: "Casco antiguo", done: false },
-            { id: "c2-3", time: "Mediodía", type: "market", title: "Mercadillo de Bielefeld (Haus vom Nikolaus)", desc: "Puestos repartidos entre Alter Markt, Jahnplatz y Klosterplatz, destacando la zona de cabañas alpinas.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Klosterplatz+Bielefeld", tag: "Mercadillo", done: false },
-            { id: "c2-4", time: "Tarde", type: "sightseeing", title: "Bad Salzuflen: Gradierwerke y Fachwerkhäuser", desc: "A 20-25 min en coche. Pasear junto a las torres de graduación de sal iluminadas al atardecer y las calles Lange Straße y Steege (casas de entramado de madera s. XVI-XVII).", mapUrl: "https://www.google.com/maps/search/?api=1&query=Gradierwerke+Bad+Salzuflen", tag: "Ruta 1,5-2h", done: false },
-            { id: "c2-5", time: "Atardecer", type: "market", title: "Weihnachtstraum en Salzhof", desc: "Mercadillo íntimo y acogedor en la plaza Salzhof presidido por su gran pirámide navideña de madera.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Salzhof+Bad+Salzuflen", tag: "Pirámide", done: false }
+          coords: [[52.0148, 8.5269], [52.0211, 8.5325], [52.0875, 8.7506]],
+          highlight: "Mañana de fortaleza medieval en Bielefeld y tarde de entramado de madera en Bad Salzuflen.",
+          items: [
+            { id: "i2-1", time: "Mañana", category: "sightseeing", title: "Castillo de Sparrenburg (Bielefeld)", desc: "Recorrido gratuito por murallas y patios con vistas panorámicas del bosque de Teutoburgo (puedes subir a su torre de 120 escalones).", mapUrl: "https://www.google.com/maps/search/?api=1&query=Sparrenburg+Bielefeld", badge: "Ruta 2,5–3h", done: false },
+            { id: "i2-2", time: "Mediodía", category: "sightseeing", title: "Iglesia de San Nicolás y Alter Markt", desc: "Baja a pie 15 min por el sendero peatonal hacia el casco antiguo (Altstädter Nicolaikirche) hasta las fachadas renacentistas del Weser (Casa Crüwell).", mapUrl: "https://www.google.com/maps/search/?api=1&query=Altstaedter+Nicolaikirche+Bielefeld", badge: "Casco antiguo", done: false },
+            { id: "i2-3", time: "Mediodía", category: "market", title: "Mercadillo de Bielefeld (Haus vom Nikolaus)", desc: "Puestos repartidos entre Alter Markt, Jahnplatz y Klosterplatz, destacando la zona de cabañas alpinas.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Klosterplatz+Bielefeld", badge: "Mercadillo", done: false },
+            { id: "i2-4", time: "Tarde", category: "sightseeing", title: "Bad Salzuflen: Gradierwerke y casco antiguo", desc: "A 20–25 min en coche. Camina junto a las torres de graduación de sal iluminadas al atardecer y recorre Lange Straße y Steege (casas Fachwerkhäuser s. XVI-XVII).", mapUrl: "https://www.google.com/maps/search/?api=1&query=Gradierwerke+Bad+Salzuflen", badge: "Ruta 1,5–2h", done: false },
+            { id: "i2-5", time: "Atardecer", category: "market", title: "Weihnachtstraum en Salzhof", desc: "Mercadillo íntimo y muy acogedor en la plaza principal, presidido por su gran pirámide navideña de madera.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Salzhof+Bad+Salzuflen", badge: "Pirámide madera", done: false }
           ]
         },
         {
-          id: "day-3",
-          date: "Lunes 7 Dic",
-          city: "Bremen (Excursión día completo)",
-          summary: "Patrimonio de la Humanidad, callejón expresionista y doble mercadillo en el Weser",
-          cards: [
-            { id: "c3-1", time: "Mañana", type: "transport", title: "Desplazamiento a Bremen", desc: "Trayecto de 1 h 45 min en coche desde Bielefeld. Día laborable ideal con todo el comercio y galerías abiertos.", mapUrl: "https://www.google.com/maps/dir/Bielefeld/Bremen", tag: "1h 45m", done: false },
-            { id: "c3-2", time: "Mañana", type: "sightseeing", title: "Marktplatz, Rolando y Músicos de Bremen", desc: "Ayuntamiento renacentista (Patrimonio UNESCO), estatua de Rolando, escultura de los Músicos en el lateral oeste y Catedral de San Pedro.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Bremer+Marktplatz+Bremen", tag: "Ruta 4-5h", done: false },
-            { id: "c3-3", time: "Mediodía", type: "sightseeing", title: "Callejón Böttcherstraße", desc: "Estrecho pasaje expresionista de ladrillo rojo desde la esquina suroeste de la plaza, con patios ocultos, artesanía y carillón de porcelana.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Boettcherstrasse+Bremen", tag: "Arquitectura", done: false },
-            { id: "c3-4", time: "Tarde", type: "sightseeing", title: "Barrio Medieval de Schnoor", desc: "Laberinto medieval de pescadores junto al río Weser con callejuelas estrechísimas y casitas de colores.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Schnoor+Bremen", tag: "Barrio histórico", done: false },
-            { id: "c3-5", time: "Anochecer", type: "market", title: "Doble Mercadillo: Schlachte-Zauber + Marktplatz", desc: "Mercado medieval y marítimo a orillas del Weser con barcos iluminados y antorchas, terminando en el mercadillo clásico frente al Ayuntamiento.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Schlachte+Bremen", tag: "Imprescindible", done: false }
+          id: "d3",
+          isoDate: "2026-12-07",
+          shortLabel: "Lun 7",
+          fullTitle: "Lunes 7 dic · Excursión a Bremen",
+          city: "Bremen (Día completo)",
+          coords: [[52.0211, 8.5325], [53.0758, 8.8073], [53.0728, 8.8095]],
+          highlight: "Día laborable ideal con todo el comercio abierto, Patrimonio UNESCO y doble mercadillo junto al Weser.",
+          items: [
+            { id: "i3-1", time: "Mañana", category: "transport", title: "Viaje en coche Bielefeld → Bremen", desc: "Excursión más larga del viaje (1 h 45 min). Al ser lunes, todas las galerías y comercios estarán abiertos.", mapUrl: "https://www.google.com/maps/dir/Bielefeld/Bremen", badge: "1h 45m", done: false },
+            { id: "i3-2", time: "Mañana", category: "sightseeing", title: "Marktplatz, Rolando y Músicos de Bremen", desc: "Ayuntamiento renacentista (Patrimonio de la Humanidad), estatua de piedra de Rolando, escultura de los Músicos en el lateral oeste y catedral de San Pedro.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Bremer+Marktplatz+Bremen", badge: "Ruta 4–5h", done: false },
+            { id: "i3-3", time: "Mediodía", category: "sightseeing", title: "Callejón expresionista Böttcherstraße", desc: "Desde la esquina suroeste de la plaza, recorre este estrecho pasaje de ladrillo rojo con patios ocultos, galerías de artesanía y carillón de porcelana.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Boettcherstrasse+Bremen", badge: "Imprescindible", done: false },
+            { id: "i3-4", time: "Tarde", category: "sightseeing", title: "Barrio medieval de Schnoor", desc: "Sal hacia el río Weser y gira a la izquierda para perderte por este laberinto de pescadores con callejuelas estrechísimas y casitas de colores.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Schnoor+Bremen", badge: "Medieval", done: false },
+            { id: "i3-5", time: "Anochecer", category: "market", title: "Doble mercadillo: Schlachte-Zauber + Marktplatz", desc: "Mercado de estética medieval y marítima a orillas del Weser con barcos iluminados y antorchas, terminando de vuelta frente al Ayuntamiento.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Schlachte+Bremen", badge: "Doble mercado", done: false }
           ]
         },
         {
-          id: "day-4",
-          date: "Martes 8 Dic",
+          id: "d4",
+          isoDate: "2026-12-08",
+          shortLabel: "Mar 8",
+          fullTitle: "Martes 8 dic · Osnabrück y Münster",
           city: "Osnabrück & Münster",
-          summary: "Paz de Westfalia por la mañana y los 6 mercadillos de Münster al caer la noche",
-          cards: [
-            { id: "c4-1", time: "Mañana", type: "sightseeing", title: "Osnabrück: Ayuntamiento de la Paz y Catedral", desc: "A 45-50 min de Bielefeld. Visitar Sala de la Paz (1648), iglesia de Santa María, Catedral de San Pedro (Dom St. Peter) y calle empedrada Heger Straße.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Rathaus+des+Westfaelischen+Friedens+Osnabrueck", tag: "Ruta 2-2,5h", done: false },
-            { id: "c4-2", time: "Mediodía", type: "market", title: "Mercadillo Histórico de Osnabrück", desc: "Frente al Ayuntamiento y Sta. María: famoso por una de las cajas de música navideñas más grandes del mundo y su tiovivo histórico.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Markt+Osnabrueck", tag: "Caja música", done: false },
-            { id: "c4-3", time: "Tarde", type: "sightseeing", title: "Münster: Prinzipalmarkt y St. Lamberti", desc: "A 40 min al sur. Soportales de piedra, Ayuntamiento histórico y aguja gótica de San Lamberto con las tres jaulas de hierro del siglo XVI.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Prinzipalmarkt+Muenster", tag: "Ruta 3,5-4h", done: false },
-            { id: "c4-4", time: "Tarde-Noche", type: "sightseeing", title: "Catedral de San Pablo (St.-Paulus-Dom)", desc: "Reloj astronómico medieval y claustro en la plaza contigua antes de recorrer las calles iluminadas.", mapUrl: "https://www.google.com/maps/search/?api=1&query=St+Paulus+Dom+Muenster", tag: "Reloj astronómico", done: false },
-            { id: "c4-5", time: "Noche", type: "market", title: "Ruta por los 6 Mercadillos de Münster", desc: "Enlazar el patio del Ayuntamiento, mercado de luces de St. Lamberti, Rothenburg y Harscampstraße iluminados de noche. Regreso a Bielefeld (1h).", mapUrl: "https://www.google.com/maps/search/?api=1&query=St+Lamberti+Muenster", tag: "6 mercadillos", done: false }
+          coords: [[52.0211, 8.5325], [52.2775, 8.0419], [51.9625, 7.6256]],
+          highlight: "Mañana en la ciudad de la Paz de Westfalia y tarde-noche recorriendo los 6 mercadillos de Münster.",
+          items: [
+            { id: "i4-1", time: "Mañana", category: "sightseeing", title: "Osnabrück: Ayuntamiento de la Paz y Catedral", desc: "A 45–50 min de Bielefeld. Entra a la Sala de la Paz (1648), rodea Sta. María, visita Dom St. Peter y pasea por Heger Straße y los restos de la muralla.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Rathaus+des+Westfaelischen+Friedens+Osnabrueck", badge: "Ruta 2–2,5h", done: false },
+            { id: "i4-2", time: "Mediodía", category: "market", title: "Mercadillo tradicional de Osnabrück", desc: "Frente al Ayuntamiento y Santa María: famoso por albergar una de las cajas de música navideñas más grandes del mundo y su tiovivo histórico.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Markt+Osnabrueck", badge: "Caja música", done: false },
+            { id: "i4-3", time: "Tarde", category: "sightseeing", title: "Münster: Prinzipalmarkt y St. Lamberti", desc: "A 40 min al sur. Recorre los soportales de piedra bajo fachadas de piñones escalonados y mira las tres jaulas de hierro del s. XVI en la aguja de San Lamberto.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Prinzipalmarkt+Muenster", badge: "Ruta 3,5–4h", done: false },
+            { id: "i4-4", time: "Tarde-Noche", category: "sightseeing", title: "Catedral de San Pablo (St.-Paulus-Dom)", desc: "Cruza a la plaza contigua para ver su reloj astronómico medieval y su claustro antes de que anochezca.", mapUrl: "https://www.google.com/maps/search/?api=1&query=St+Paulus+Dom+Muenster", badge: "Reloj astronómico", done: false },
+            { id: "i4-5", time: "Noche", category: "market", title: "Los 6 Mercadillos Navideños de Münster", desc: "Enlaza el patio del Ayuntamiento, el mercado de luces de St. Lamberti, Rothenburg y Harscampstraße ya iluminados de noche. Regreso a Bielefeld (1h).", mapUrl: "https://www.google.com/maps/search/?api=1&query=St+Lamberti+Muenster", badge: "6 mercadillos", done: false }
           ]
         },
         {
-          id: "day-5",
-          date: "Miércoles 9 Dic",
+          id: "d5",
+          isoDate: "2026-12-09",
+          shortLabel: "Mié 9",
+          fullTitle: "Miércoles 9 dic · Düsseldorf y regreso",
           city: "Düsseldorf → Madrid → Valladolid",
-          summary: "Paseo final por el Rin y Medienhafen, devolución de coche y regreso a casa",
-          cards: [
-            { id: "c5-1", time: "10:00", type: "transport", title: "Salida hacia Düsseldorf", desc: "180 km (aprox. 2 horas) desde Bielefeld para llegar sobre las 12:00 h al centro.", mapUrl: "https://www.google.com/maps/dir/Bielefeld/K%C3%B6nigsallee+D%C3%BCsseldorf", tag: "180 km · 2h", done: false },
-            { id: "c5-2", time: "12:00", type: "sightseeing", title: "Königsallee (la 'Kö') y Altstadt", desc: "Paseo por el bulevar del canal, Bolkerstraße, Burgplatz (Schlossturm) y puestos navideños de Marktplatz y Heinrich-Heine-Platz (abren 11:00 h).", mapUrl: "https://www.google.com/maps/search/?api=1&query=Koenigsallee+Duesseldorf", tag: "Ruta 2,5-3h", done: false },
-            { id: "c5-3", time: "13:30", type: "sightseeing", title: "Rheinuferpromenade y Medienhafen", desc: "Caminar por la orilla del Rin hacia el sur hasta Neuer Zollhof para ver los edificios curvos de Frank Gehry.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Neuer+Zollhof+Duesseldorf", tag: "Frank Gehry", done: false },
-            { id: "c5-4", time: "15:30", type: "transport", title: "Aeropuerto y Devolución Coche Avis", desc: "Salir hacia el aeropuerto (15:30 h) para devolver el Seat León a las 16:30 h.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Avis+Terminal-Ring+1+Duesseldorf+40474", tag: "16:30 Devolución", done: false },
-            { id: "c5-5", time: "18:50", type: "transport", title: "Vuelo Düsseldorf → Madrid (UX1448) + Alsa", desc: "Air Europa llegada a Madrid T1 a las 21:35 h. Bus Alsa a Valladolid: Opción 1 (22:30 → 00:45) / Opción 2 (23:00 → 01:45).", mapUrl: "", tag: "Regreso", done: false }
-          ]
-        }
-      ]
-    };
-
-    const TYPE_META = {
-      transport:   { label: "Transporte", icon: "✈️", badge: "bg-sky-500/15 text-sky-300 border-sky-500/30", border: "border-l-sky-400" },
-      sightseeing: { label: "Ruta / Visita", icon: "🏰", badge: "bg-indigo-500/15 text-indigo-300 border-indigo-500/30", border: "border-l-indigo-400" },
-      market:      { label: "Mercadillo", icon: "🎄", badge: "bg-amber-500/15 text-amber-300 border-amber-500/30", border: "border-l-amber-400" },
-      food:        { label: "Gastronomía", icon: "🥨", badge: "bg-rose-500/15 text-rose-300 border-rose-500/30", border: "border-l-rose-400" },
-      stay:        { label: "Alojamiento", icon: "🏠", badge: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30", border: "border-l-emerald-400" }
-    };
-
-    let tripData = loadData();
-    let editMode = false;
-
-    function loadData() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) return JSON.parse(saved);
-      } catch (e) { console.error(e); }
-      return structuredClone(DEFAULT_TRIP);
-    }
-
-    function saveData() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(tripData));
-      updateProgress();
-    }
-
-    function toggleEditMode() {
-      editMode = !editMode;
-      const dot = document.getElementById('editDot');
-      const label = document.getElementById('editLabel');
-      const btn = document.getElementById('editToggleBtn');
-      const addDayBtn = document.getElementById('addDayBtn');
-
-      if (editMode) {
-        dot.className = "w-2 h-2 rounded-full bg-amber-400 animate-pulse";
-        label.textContent = "Modo Edición: ON";
-        btn.classList.add("border-amber-500/60", "bg-amber-500/10", "text-amber-200");
-        addDayBtn.classList.remove("hidden");
-      } else {
-        dot.className = "w-2 h-2 rounded-full bg-slate-500";
-        label.textContent = "Modo Edición: OFF";
-        btn.classList.remove("border-amber-500/60", "bg-amber-500/10", "text-amber-200");
-        addDayBtn.classList.add("hidden");
-      }
-      renderBoard();
-    }
-
-    function populateDayFilter() {
-      const select = document.getElementById('dayFilter');
-      const current = select.value;
-      select.innerHTML = `<option value="all">Todos los días (${tripData.days.length})</option>`;
-      tripData.days.forEach(d => {
-        const opt = document.createElement('option');
-        opt.value = d.id;
-        opt.textContent = `${d.date} · ${d.city}`;
-        select.appendChild(opt);
-      });
-      if ([...select.options].some(o => o.value === current)) select.value = current;
-    }
-
-    function updateProgress() {
-      let total = 0, done = 0;
-      tripData.days.forEach(d => d.cards.forEach(c => { total++; if (c.done) done++; }));
-      const pct = total ? Math.round((done / total) * 100) : 0;
-      document.getElementById('progressSummary').textContent = `Completado: ${done}/${total} hitos (${pct}%)`;
-    }
-
-    function toggleCardDone(dayId, cardId) {
-      const day = tripData.days.find(d => d.id === dayId);
-      const card = day?.cards.find(c => c.id === cardId);
-      if (card) {
-        card.done = !card.done;
-        saveData();
-        renderBoard();
-      }
-    }
-
-    function moveCard(dayId, cardIdx, dir) {
-      const day = tripData.days.find(d => d.id === dayId);
-      if (!day) return;
-      const targetIdx = cardIdx + dir;
-      if (targetIdx < 0 || targetIdx >= day.cards.length) return;
-      const [item] = day.cards.splice(cardIdx, 1);
-      day.cards.splice(targetIdx, 0, item);
-      saveData();
-      renderBoard();
-    }
-
-    function deleteCard(dayId, cardId) {
-      if (!confirm("¿Eliminar esta tarjeta?")) return;
-      const day = tripData.days.find(d => d.id === dayId);
-      if (!day) return;
-      day.cards = day.cards.filter(c => c.id !== cardId);
-      saveData();
-      renderBoard();
-    }
-
-    function addNewDay() {
-      const date = prompt("Fecha o nombre del día (ej: Jueves 10 Dic):", `Día ${tripData.days.length + 1}`);
-      if (!date) return;
-      const city = prompt("Ciudad o destino principal:", "Nueva ciudad") || "";
-      tripData.days.push({
-        id: "day-" + Date.now(),
-        date,
-        city,
-        summary: "Planificación del día",
-        cards: []
-      });
-      saveData();
-      populateDayFilter();
-      renderBoard();
-    }
-
-    function deleteDay(dayId) {
-      if (!confirm("¿Eliminar este día completo y todas sus tarjetas?")) return;
-      tripData.days = tripData.days.filter(d => d.id !== dayId);
-      saveData();
-      populateDayFilter();
-      renderBoard();
-    }
-
-    function editDayHeader(dayId) {
-      const day = tripData.days.find(d => d.id === dayId);
-      if (!day) return;
-      const newDate = prompt("Fecha:", day.date);
-      if (newDate !== null) day.date = newDate;
-      const newCity = prompt("Ciudad / Título:", day.city);
-      if (newCity !== null) day.city = newCity;
-      const newSum = prompt("Subtítulo / Resumen:", day.summary);
-      if (newSum !== null) day.summary = newSum;
-      saveData();
-      populateDayFilter();
-      renderBoard();
-    }
-
-    // Modal de tarjetas
-    function openCardModal(dayId, cardId = null) {
-      document.getElementById('formDayId').value = dayId;
-      document.getElementById('formCardId').value = cardId || '';
-
-      if (cardId) {
-        const day = tripData.days.find(d => d.id === dayId);
-        const card = day.cards.find(c => c.id === cardId);
-        document.getElementById('modalTitle').textContent = "Editar tarjeta";
-        document.getElementById('formTime').value = card.time || '';
-        document.getElementById('formType').value = card.type || 'sightseeing';
-        document.getElementById('formTitle').value = card.title || '';
-        document.getElementById('formDesc').value = card.desc || '';
-        document.getElementById('formMapUrl').value = card.mapUrl || '';
-        document.getElementById('formTag').value = card.tag || '';
-      } else {
-        document.getElementById('modalTitle').textContent = "Nueva tarjeta";
-        document.getElementById('cardForm').reset();
-        document.getElementById('formDayId').value = dayId;
-      }
-      document.getElementById('cardModal').classList.remove('hidden');
-    }
-
-    function closeModal() {
-      document.getElementById('cardModal').classList.add('hidden');
-    }
-
-    function saveCardForm(e) {
-      e.preventDefault();
-      const dayId = document.getElementById('formDayId').value;
-      const cardId = document.getElementById('formCardId').value;
-      const day = tripData.days.find(d => d.id === dayId);
-      if (!day) return;
-
-      const payload = {
-        time: document.getElementById('formTime').value.trim(),
-        type: document.getElementById('formType').value,
-        title: document.getElementById('formTitle').value.trim(),
-        desc: document.getElementById('formDesc').value.trim(),
-        mapUrl: document.getElementById('formMapUrl').value.trim(),
-        tag: document.getElementById('formTag').value.trim()
-      };
-
-      if (cardId) {
-        const card = day.cards.find(c => c.id === cardId);
-        Object.assign(card, payload);
-      } else {
-        day.cards.push({ id: "c-" + Date.now(), done: false, ...payload });
-      }
-
-      saveData();
-      closeModal();
-      renderBoard();
-    }
-
-    // Exportar / Importar / Reset
-    function exportJSON() {
-      const dataStr = JSON.stringify(tripData, null, 2);
-      const blob = new Blob([dataStr], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `viaje-alemania-2026-${new Date().toISOString().slice(0,10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function importJSON(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (!parsed.days || !Array.isArray(parsed.days)) throw new Error("Formato JSON no válido");
-          tripData = parsed;
-          saveData();
-          populateDayFilter();
-          renderBoard();
-          alert("Itinerario importado correctamente.");
-        } catch (err) {
-          alert("Error al leer el JSON: " + err.message);
-        }
-      };
-      reader.readAsText(file);
-      event.target.value = '';
-    }
-
-    function resetData() {
-      if (!confirm("¿Restaurar el itinerario original? Se perderán las ediciones locales no exportadas.")) return;
-      tripData = structuredClone(DEFAULT_TRIP);
-      saveData();
-      populateDayFilter();
-      renderBoard();
-    }
-
-    function renderBoard() {
-      const container = document.getElementById('boardContainer');
-      const filter = document.getElementById('dayFilter').value;
-      container.innerHTML = '';
-
-      const visibleDays = filter === 'all' ? tripData.days : tripData.days.filter(d => d.id === filter);
-
-      visibleDays.forEach(day => {
-        const col = document.createElement('section');
-        col.className = "w-[360px] shrink-0 bg-surface/95 border border-borderSubtle rounded-2xl shadow-xl flex flex-col max-h-[calc(100vh-145px)]";
-
-        // Cabecera de columna
-        const headerHtml = `
-          <div class="p-4 border-b border-borderSubtle bg-card/40 rounded-t-2xl">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold uppercase tracking-wider text-amber-400">${day.date}</span>
-              ${editMode ? `
-                <div class="flex items-center gap-1">
-                  <button onclick="editDayHeader('${day.id}')" class="text-xs px-2 py-0.5 rounded bg-card hover:bg-cardHover text-slate-300" title="Editar día">✎</button>
-                  <button onclick="deleteDay('${day.id}')" class="text-xs px-2 py-0.5 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-300" title="Eliminar día">🗑</button>
-                </div>
-              ` : `<span class="text-[11px] text-slate-400">${day.cards.length} bloques</span>`}
-            </div>
-            <h2 class="text-base font-bold text-white mt-0.5">${day.city}</h2>
-            <p class="text-xs text-slate-400 mt-1 line-clamp-2">${day.summary}</p>
-          </div>
-        `;
-
-        // Lista de tarjetas
-        const cardsWrapper = document.createElement('div');
-        cardsWrapper.className = "p-3 space-y-3 overflow-y-auto flex-1";
-
-        day.cards.forEach((card, idx) => {
-          const meta = TYPE_META[card.type] || TYPE_META.sightseeing;
-          const cardEl = document.createElement('article');
-          cardEl.className = `group relative bg-card hover:bg-cardHover border border-borderSubtle border-l-4 ${meta.border} rounded-xl p-3.5 transition shadow-sm ${card.done ? 'opacity-60' : ''}`;
-
-          cardEl.innerHTML = `
-            <div class="flex items-start justify-between gap-2 mb-1.5">
-              <div class="flex items-center gap-2 flex-wrap">
-                <input type="checkbox" ${card.done ? 'checked' : ''} onchange="toggleCardDone('${day.id}', '${card.id}')" class="w-4 h-4 rounded accent-amber-400 cursor-pointer" title="Marcar como hecho" />
-                ${card.time ? `<span class="text-xs font-mono font-semibold text-slate-200 bg-surface px-2 py-0.5 rounded border border-borderSubtle">${card.time}</span>` : ''}
-                <span class="text-[11px] px-2 py-0.5 rounded-full border ${meta.badge}">${meta.icon} ${meta.label}</span>
-              </div>
-              ${card.tag ? `<span class="text-[11px] font-medium text-slate-300 bg-surface/80 px-2 py-0.5 rounded shrink-0">${card.tag}</span>` : ''}
-            </div>
-
-            <h3 class="text-sm font-semibold text-white leading-snug ${card.done ? 'line-through text-slate-400' : ''}">${card.title}</h3>
-            ${card.desc ? `<p class="text-xs text-slate-300/90 mt-1.5 leading-relaxed">${card.desc}</p>` : ''}
-
-            <div class="mt-2.5 flex items-center justify-between gap-2">
-              ${card.mapUrl ? `
-                <a href="${card.mapUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-medium text-amber-300 hover:text-amber-200 hover:underline">
-                  📍 Abrir en Maps ↗
-                </a>
-              ` : '<span></span>'}
-
-              ${editMode ? `
-                <div class="flex items-center gap-1">
-                  <button onclick="moveCard('${day.id}', ${idx}, -1)" class="px-1.5 py-0.5 text-xs bg-surface hover:bg-slate-700 rounded text-slate-300" title="Subir">↑</button>
-                  <button onclick="moveCard('${day.id}', ${idx}, 1)" class="px-1.5 py-0.5 text-xs bg-surface hover:bg-slate-700 rounded text-slate-300" title="Bajar">↓</button>
-                  <button onclick="openCardModal('${day.id}', '${card.id}')" class="px-2 py-0.5 text-xs bg-sky-500/20 hover:bg-sky-500/30 rounded text-sky-300">Editar</button>
-                  <button onclick="deleteCard('${day.id}', '${card.id}')" class="px-1.5 py-0.5 text-xs bg-rose-500/20 hover:bg-rose-500/30 rounded text-rose-300">✕</button>
-                </div>
-              ` : ''}
-            </div>
-          `;
-          cardsWrapper.appendChild(cardEl);
-        });
-
-        // Pie de columna para añadir tarjeta en modo edición
-        const footerHtml = editMode ? `
-          <div class="p-3 border-t border-borderSubtle">
-            <button onclick="openCardModal('${day.id}')" class="w-full py-2 rounded-xl border border-dashed border-slate-600 hover:border-amber-400 text-xs font-medium text-slate-300 hover:text-amber-300 transition">
-              + Añadir parada o nota
-            </button>
-          </div>
-        ` : '';
-
-        col.innerHTML = headerHtml;
-        col.appendChild(cardsWrapper);
-        if (footerHtml) col.insertAdjacentHTML('beforeend', footerHtml);
-        container.appendChild(col);
-      });
-    }
-
-    // Inicialización
-    populateDayFilter();
-    updateProgress();
-    renderBoard();
-  </script>
-</body>
-</html>
+          coords: [[52.0211, 8.5325], [51.2249, 6.7793], [51.2165, 6.7591], [51.2895, 6.7668]],
+          highlight: "Paseo arquitectónico de la Königsallee a Medienhafen, devolución del coche y vuelta a casa.",
+          items: [
+            { id: "i5-1", time: "10:00", category: "transport", title: "Salida de Bielefeld hacia Düsseldorf", desc: "180 km (aprox. 2 horas) por autopista para llegar al centro de Düsseldorf sobre las 12:00 h.", mapUrl: "https://www.google.com/maps/dir/Bielefeld/K%C3%B6nigsallee+D%C3%BCsseldorf", badge: "180 km · 2h", done: false },
+            { id: "i5-2", time: "12:00", category: "sightseeing", title: "Königsallee (la 'Kö') y Altstadt", desc: "Bulevar del canal arbolado, calle Bolkerstraße, Burgplatz (Schlossturm) y puestos navideños de Marktplatz y Heinrich-Heine-Platz (abren 11:00 h).", mapUrl: "https://www.google.com/maps/search/?api=1&query=Koenigsallee+Duesseldorf", badge: "Ruta 2,5–3h", done: false },
+            { id: "i5-3", time: "13:30", category: "sightseeing", title: "Rheinuferpromenade y Medienhafen", desc: "Camina por la orilla del Rin hacia el sur hasta Neuer Zollhof para ver los edificios curvos y metálicos diseñados por Frank Gehry.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Neuer+Zollhof+Duesseldorf", badge: "Frank Gehry", done: false },
+            { id: "i5-4", time: "15:30", category: "transport", title: "Salir al aeropuerto y devolver coche Avis", desc: "Devolución del Seat León en Terminal-Ring 1 a las 16:30 h.", mapUrl:
