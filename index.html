@@ -155,7 +155,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'alemania_2026_app_v3';
+      const STORAGE_KEY = 'alemania_2026_app_v4';
       const THEME_KEY = 'alemania_2026_theme';
 
       const DEFAULT_DATA = {
@@ -163,20 +163,43 @@
           {
             id: "stay-1",
             nights: "4 noches (Sab 5 -> Mie 9 dic)",
+            name: "Smartments Hauptbahnhof · Bielefeld",
+            location: "Bahnhofstrasse 55, 33602 Bielefeld",
+            accessCode: "WFKAVHKJ-1",
+            price: "254 EUR",
+            checkin: "05.12.2026 desde las 15:00",
+            checkout: "09.12.2026 hasta las 11:00",
+            notes: "Alojamiento principal junto a la estacion central de Bielefeld. Desde aqui salen las excursiones en coche a Bad Salzuflen (20 min), Osnabruck (45 min), Munster (1 h) y Bremen (1 h 45 min).",
+            mapUrl: "https://www.google.com/maps/search/?api=1&query=Bahnhofstrasse+55+33602+Bielefeld"
+          },
+          {
+            id: "stay-2",
+            nights: "Visita / Punto encuentro (Sab 5 · 21:00)",
             name: "Casa Miguel · Bielefeld",
-            location: "Bielefeld, Renania del Norte-Westfalia",
-            notes: "Base de operaciones para todo el viaje. Desde aqui salen las excursiones en coche a Bad Salzuflen (20 min), Osnabruck (45 min), Munster (1 h) y Bremen (1 h 45 min).",
-            mapUrl: "https://www.google.com/maps/search/?api=1&query=Bielefeld+Zentrum"
+            location: "Weststrasse 91, Bielefeld",
+            accessCode: "",
+            price: "",
+            checkin: "Sabado 5 dic · 21:00 h",
+            checkout: "",
+            notes: "Punto de llegada en Bielefeld a las 21:00 h antes de salir al mercadillo nocturno del centro.",
+            mapUrl: "https://www.google.com/maps/search/?api=1&query=Weststrasse+91+Bielefeld"
           }
         ],
         logistics: {
+          bookingRef: "7S2BNH",
+          passengers: [
+            { name: "David Casquet Bodero", seat: "28A", zone: "Zona 3", sec: "68", ticket: "996242869035701" },
+            { name: "Blanca Cuesta Garcia", seat: "28B", zone: "Zona 3", sec: "67", ticket: "996242869035601" },
+            { name: "Roberto Justel Lopez", seat: "28C", zone: "Zona 3", sec: "66", ticket: "996242869035501" },
+            { name: "Cesar Garcia Catungal", seat: "28D", zone: "Zona 3", sec: "69", ticket: "996242869035401" }
+          ],
           flights: [
             {
               dir: "🛫 Ida · Sabado 5 dic",
-              route: "Madrid (MAD T1) -> Dusseldorf (DUS)",
+              route: "Madrid (MAD Terminal 2) -> Dusseldorf (DUS)",
               code: "UX1447 · Air Europa",
-              schedule: "15:05 -> 17:45 · ~2h40",
-              extra: "Bus Alsa Valladolid 09:30 -> Madrid T4 (12:20). Precio vuelos i/v: 285 EUR."
+              schedule: "15:05 -> 17:45 · Embarque 14:20 (Zona 3)",
+              extra: "Bus Alsa Valladolid 09:30 -> Madrid T4 (12:20). Cierre entrega equipaje: 14:05. Precio vuelos i/v: 285 EUR."
             },
             {
               dir: "🛬 Vuelta · Miercoles 9 dic",
@@ -197,10 +220,10 @@
             mapUrl: "https://www.google.com/maps/search/?api=1&query=Avis+Terminal-Ring+1+Duesseldorf+40474"
           },
           tips: [
+            { icon: "🎫", title: "Embarque Air Europa (Sab 5)", text: "Salida desde Madrid Terminal 2. Cierre de facturacion/equipaje a las 14:05 h y embarque a las 14:20 h (Zona 3, fila 28 completa: 28A-28D)." },
+            { icon: "🔑", title: "Acceso Smartments Bielefeld", text: "Codigo de acceso: WFKAVHKJ-1 (Bahnhofstrasse 55). Check-in disponible desde las 15:00 h del dia 5; salida hasta las 11:00 h del dia 9." },
             { icon: "🍷", title: "Gluhwein y taza (Pfand)", text: "Al pedir vino caliente te cobran ~3-4 EUR extra de deposito por la taza decorada. Si la devuelves te reembolsan el dinero; si te gusta, quedatela." },
-            { icon: "💶", title: "Efectivo en puestos", text: "Muchos puestos pequenos de salchichas (Bratwurst) y Gluhwein en los mercadillos solo aceptan efectivo." },
-            { icon: "🚗", title: "Autobahn y aparcamiento", text: "Entre Bielefeld, Bremen, Osnabruck y Munster iras por las A2, A1 y A33. En el centro busca los carteles 'Parkhaus'." },
-            { icon: "🧣", title: "Frio humedo por la tarde", text: "Anochece sobre las 16:15 h en diciembre. Lleva calzado con suela aislante y guantes." }
+            { icon: "💶", title: "Efectivo en puestos", text: "Muchos puestos pequenos de salchichas (Bratwurst) y Gluhwein en los mercadillos solo aceptan efectivo." }
           ]
         },
         days: [
@@ -210,13 +233,14 @@
             shortLabel: "Sab 5",
             fullTitle: "Sabado 5 dic · Llegada y Bielefeld",
             city: "Valladolid -> Dusseldorf -> Bielefeld",
-            highlight: "Recogida del Seat Leon en Dusseldorf y estreno nocturno en el mercadillo de Bielefeld.",
+            highlight: "Vuelo UX1447 desde Madrid T2, recogida del Seat Leon y llegada a Bielefeld.",
             items: [
-              { id: "i1-1", time: "09:30", category: "transport", title: "Bus Alsa Valladolid -> Madrid T4", desc: "Llegada prevista a la T4 a las 12:20 h. Traslado interno hacia la Terminal 1.", mapUrl: "", badge: "2h 50m", done: false },
-              { id: "i1-2", time: "15:05", category: "transport", title: "Vuelo Madrid -> Dusseldorf (UX1447)", desc: "Air Europa desde Madrid T1. Aterrizaje en Dusseldorf a las 17:45 h.", mapUrl: "", badge: "285 EUR i/v", done: false },
+              { id: "i1-1", time: "09:30", category: "transport", title: "Bus Alsa Valladolid -> Madrid T4", desc: "Llegada prevista a la T4 a las 12:20 h. Traslado interno hacia la Terminal 2 para embarcar con Air Europa.", mapUrl: "", badge: "2h 50m", done: false },
+              { id: "i1-2", time: "15:05", category: "transport", title: "Vuelo Madrid T2 -> Dusseldorf (UX1447)", desc: "Ref: 7S2BNH · Embarque 14:20 (Zona 3). Asientos fila 28: 28A David, 28B Blanca, 28C Roberto, 28D Cesar. Aterrizaje 17:45 h.", mapUrl: "", badge: "Ref 7S2BNH", done: false },
               { id: "i1-3", time: "18:30", category: "transport", title: "Recogida coche Avis · Seat Leon", desc: "Reserva 3205-2490-ES-1. Manual, km ilimitados (153,11 EUR). Terminal-Ring 1, 40474 Dusseldorf. Tel: +49 211 4216747.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Avis+Terminal-Ring+1+Duesseldorf+40474", badge: "153,11 EUR", done: false },
-              { id: "i1-4", time: "19:00", category: "transport", title: "Ruta en coche a Bielefeld", desc: "180 km por autopista (aprox. 2 horas) hasta Casa Miguel en Bielefeld (llegada ~21:00 h).", mapUrl: "https://www.google.com/maps/dir/D%C3%BCsseldorf+Airport/Bielefeld", badge: "180 km · 2h", done: false },
-              { id: "i1-5", time: "21:00", category: "market", title: "Casa Miguel + Mercadillo nocturno Bielefeld", desc: "Estira las piernas en el centro (cierra 21:00-22:00 h). Cena en puestos: Bratwurst, champinones o Reibekuchen con Gluhwein en Alter Markt o Klosterplatz.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Alter+Markt+Bielefeld", badge: "Cena puestos", done: false }
+              { id: "i1-4", time: "19:00", category: "transport", title: "Ruta en coche a Bielefeld", desc: "180 km por autopista (aprox. 2 horas) hacia Bielefeld (llegada ~21:00 h).", mapUrl: "https://www.google.com/maps/dir/D%C3%BCsseldorf+Airport/Bahnhofstra%C3%9Fe+55,+33602+Bielefeld", badge: "180 km · 2h", done: false },
+              { id: "i1-5", time: "21:00", category: "stay", title: "Casa Miguel (Weststrasse 91) y Smartments", desc: "Paso por Casa Miguel (Weststrasse 91) y check-in en Smartments Hauptbahnhof (Bahnhofstrasse 55 · Codigo acceso: WFKAVHKJ-1).", mapUrl: "https://www.google.com/maps/search/?api=1&query=Bahnhofstrasse+55+33602+Bielefeld", badge: "WFKAVHKJ-1", done: false },
+              { id: "i1-6", time: "21:30", category: "market", title: "Mercadillo nocturno Bielefeld", desc: "Estira las piernas en el centro (cierra 21:00-22:00 h). Cena rapida en puestos: Bratwurst, champinones o Reibekuchen con Gluhwein en Alter Markt o Klosterplatz.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Alter+Markt+Bielefeld", badge: "Cena puestos", done: false }
             ]
           },
           {
@@ -227,10 +251,10 @@
             city: "Bielefeld & Bad Salzuflen",
             highlight: "Manana de fortaleza medieval en Bielefeld y tarde de entramado de madera en Bad Salzuflen.",
             items: [
-              { id: "i2-1", time: "Manana", category: "sightseeing", title: "Castillo de Sparrenburg (Bielefeld)", desc: "Recorrido gratuito por murallas y patios con vistas panoramicas del bosque de Teutoburgo (torre de 120 escalones).", mapUrl: "https://www.google.com/maps/search/?api=1&query=Sparrenburg+Bielefeld", badge: "Ruta 2,5-3h", done: false },
-              { id: "i2-2", time: "Mediodia", category: "sightseeing", title: "Iglesia de San Nicolas y Alter Markt", desc: "Baja a pie 15 min hacia el casco antiguo (Altstadter Nicolaikirche) hasta las fachadas renacentistas del Weser (Casa Cruwell).", mapUrl: "https://www.google.com/maps/search/?api=1&query=Altstaedter+Nicolaikirche+Bielefeld", badge: "Casco antiguo", done: false },
+              { id: "i2-1", time: "Manana", category: "sightseeing", title: "Castillo de Sparrenburg (Bielefeld)", desc: "Recorrido gratuito por murallas y patios con vistas panoramicas del bosque de Teutoburgo (puedes subir a su torre de 120 escalones).", mapUrl: "https://www.google.com/maps/search/?api=1&query=Sparrenburg+Bielefeld", badge: "Ruta 2,5-3h", done: false },
+              { id: "i2-2", time: "Mediodia", category: "sightseeing", title: "Iglesia de San Nicolas y Alter Markt", desc: "Baja a pie 15 min por el sendero peatonal hacia el casco antiguo (Altstadter Nicolaikirche) hasta las fachadas renacentistas del Weser (Casa Cruwell).", mapUrl: "https://www.google.com/maps/search/?api=1&query=Altstaedter+Nicolaikirche+Bielefeld", badge: "Casco antiguo", done: false },
               { id: "i2-3", time: "Mediodia", category: "market", title: "Mercadillo de Bielefeld (Haus vom Nikolaus)", desc: "Puestos repartidos entre Alter Markt, Jahnplatz y Klosterplatz, destacando la zona de cabanas alpinas.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Klosterplatz+Bielefeld", badge: "Mercadillo", done: false },
-              { id: "i2-4", time: "Tarde", category: "sightseeing", title: "Bad Salzuflen: Gradierwerke y casco antiguo", desc: "A 20-25 min en coche. Camina junto a las torres de graduacion de sal iluminadas y recorre Lange Strasse y Steege.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Gradierwerke+Bad+Salzuflen", badge: "Ruta 1,5-2h", done: false },
+              { id: "i2-4", time: "Tarde", category: "sightseeing", title: "Bad Salzuflen: Gradierwerke y casco antiguo", desc: "A 20-25 min en coche. Camina junto a las torres de graduacion de sal iluminadas al atardecer y recorre Lange Strasse y Steege (casas Fachwerkhauser s. XVI-XVII).", mapUrl: "https://www.google.com/maps/search/?api=1&query=Gradierwerke+Bad+Salzuflen", badge: "Ruta 1,5-2h", done: false },
               { id: "i2-5", time: "Atardecer", category: "market", title: "Weihnachtstraum en Salzhof", desc: "Mercadillo intimo y acogedor en la plaza principal, presidido por su gran piramide navidena de madera.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Salzhof+Bad+Salzuflen", badge: "Piramide madera", done: false }
             ]
           },
@@ -244,8 +268,8 @@
             items: [
               { id: "i3-1", time: "Manana", category: "transport", title: "Viaje en coche Bielefeld -> Bremen", desc: "Excursion mas larga del viaje (1 h 45 min). Al ser lunes, todas las galerias y comercios estaran abiertos.", mapUrl: "https://www.google.com/maps/dir/Bielefeld/Bremen", badge: "1h 45m", done: false },
               { id: "i3-2", time: "Manana", category: "sightseeing", title: "Marktplatz, Rolando y Musicos de Bremen", desc: "Ayuntamiento renacentista (UNESCO), estatua de Rolando, escultura de los Musicos en el lateral oeste y catedral de San Pedro.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Bremer+Marktplatz+Bremen", badge: "Ruta 4-5h", done: false },
-              { id: "i3-3", time: "Mediodia", category: "sightseeing", title: "Callejon expresionista Bottcherstrasse", desc: "Estrecho pasaje de ladrillo rojo con patios ocultos, galerias de artesania y carillon de porcelana.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Boettcherstrasse+Bremen", badge: "Imprescindible", done: false },
-              { id: "i3-4", time: "Tarde", category: "sightseeing", title: "Barrio medieval de Schnoor", desc: "Laberinto de pescadores junto al rio Weser con callejuelas estrechisimas y casitas de colores.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Schnoor+Bremen", badge: "Medieval", done: false },
+              { id: "i3-3", time: "Mediodia", category: "sightseeing", title: "Callejon expresionista Bottcherstrasse", desc: "Desde la esquina suroeste de la plaza, recorre este estrecho pasaje de ladrillo rojo con patios ocultos, galerias de artesania y carillon de porcelana.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Boettcherstrasse+Bremen", badge: "Imprescindible", done: false },
+              { id: "i3-4", time: "Tarde", category: "sightseeing", title: "Barrio medieval de Schnoor", desc: "Sal hacia el rio Weser y gira a la izquierda para perderte por este laberinto de pescadores con callejuelas estrechisimas y casitas de colores.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Schnoor+Bremen", badge: "Medieval", done: false },
               { id: "i3-5", time: "Anochecer", category: "market", title: "Doble mercadillo: Schlachte-Zauber + Marktplatz", desc: "Mercado medieval y maritimo a orillas del Weser con barcos iluminados y antorchas, terminando frente al Ayuntamiento.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Schlachte+Bremen", badge: "Doble mercado", done: false }
             ]
           },
@@ -270,10 +294,10 @@
             shortLabel: "Mie 9",
             fullTitle: "Miercoles 9 dic · Dusseldorf y regreso",
             city: "Dusseldorf -> Madrid -> Valladolid",
-            highlight: "Paseo arquitectonico de la Konigsallee a Medienhafen, devolucion del coche y vuelta a casa.",
+            highlight: "Check-out en Smartments (hasta 11:00 h), paseo por Dusseldorf y vuelo de vuelta.",
             items: [
-              { id: "i5-1", time: "10:00", category: "transport", title: "Salida de Bielefeld hacia Dusseldorf", desc: "180 km (aprox. 2 horas) por autopista para llegar al centro de Dusseldorf sobre las 12:00 h.", mapUrl: "https://www.google.com/maps/dir/Bielefeld/K%C3%B6nigsallee+D%C3%BCsseldorf", badge: "180 km · 2h", done: false },
-              { id: "i5-2", time: "12:00", category: "sightseeing", title: "Konigsallee (la 'Ko') y Altstadt", desc: "Bulevar del canal arbolado, Bolkerstrasse, Burgplatz (Schlossturm) y mercadillos de Marktplatz y Heinrich-Heine-Platz.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Koenigsallee+Duesseldorf", badge: "Ruta 2,5-3h", done: false },
+              { id: "i5-1", time: "10:00", category: "transport", title: "Check-out Smartments y salida a Dusseldorf", desc: "Salida del alojamiento (limite 11:00 h) y trayecto de 180 km (aprox. 2 horas) hacia el centro de Dusseldorf.", mapUrl: "https://www.google.com/maps/dir/Bahnhofstra%C3%9Fe+55,+33602+Bielefeld/K%C3%B6nigsallee+D%C3%BCsseldorf", badge: "180 km · 2h", done: false },
+              { id: "i5-2", time: "12:00", category: "sightseeing", title: "Konigsallee (la 'Ko') y Altstadt", desc: "Bulevar del canal arbolado, Bolkerstrasse, Burgplatz (Schlossturm) y mercadillos de Marktplatz y Heinrich-Heine-Platz (abren 11:00 h).", mapUrl: "https://www.google.com/maps/search/?api=1&query=Koenigsallee+Duesseldorf", badge: "Ruta 2,5-3h", done: false },
               { id: "i5-3", time: "13:30", category: "sightseeing", title: "Rheinuferpromenade y Medienhafen", desc: "Orilla del Rin hacia el sur hasta Neuer Zollhof para ver los edificios curvos disenados por Frank Gehry.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Neuer+Zollhof+Duesseldorf", badge: "Frank Gehry", done: false },
               { id: "i5-4", time: "15:30", category: "transport", title: "Aeropuerto y devolucion coche Avis", desc: "Devolucion del Seat Leon en Terminal-Ring 1 a las 16:30 h.", mapUrl: "https://www.google.com/maps/search/?api=1&query=Avis+Terminal-Ring+1+Duesseldorf+40474", badge: "16:30 Avis", done: false },
               { id: "i5-5", time: "18:50", category: "transport", title: "Vuelo Dusseldorf -> Madrid (UX1448) + Alsa", desc: "Air Europa llegada a Madrid T1 a las 21:35 h. Bus Alsa a Valladolid: Opcion 1 (22:30 -> 00:45) / Opcion 2 (23:00 -> 01:45).", mapUrl: "", badge: "Vuelta", done: false }
@@ -429,14 +453,14 @@
           L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(mapInstance);
           const stops = [
             { name: "Dusseldorf (Aeropuerto / Centro)", coords: [51.2895, 6.7668], info: "Sab 5 llegada · Mie 9 paseo y vuelta" },
-            { name: "Bielefeld (Base · Casa Miguel)", coords: [52.0211, 8.5325], info: "Base 4 noches · Sparrenburg y mercadillos" },
+            { name: "Bielefeld (Smartments Hbf)", coords: [52.0292, 8.5327], info: "Base 4 noches · Bahnhofstrasse 55" },
             { name: "Bad Salzuflen", coords: [52.0875, 8.7506], info: "Dom 6 tarde · Gradierwerke y Salzhof" },
             { name: "Bremen", coords: [53.0758, 8.8073], info: "Lun 7 · Marktplatz, Schnoor y Schlachte-Zauber" },
             { name: "Osnabruck", coords: [52.2775, 8.0419], info: "Mar 8 manana · Ayuntamiento de la Paz" },
             { name: "Munster", coords: [51.9625, 7.6256], info: "Mar 8 tarde · Prinzipalmarkt y 6 mercadillos" }
           ];
           stops.forEach(s => L.marker(s.coords).addTo(mapInstance).bindPopup(`<strong>${s.name}</strong><br><span style="font-size:12px">${s.info}</span>`));
-          const base = [52.0211, 8.5325];
+          const base = [52.0292, 8.5327];
           [[51.2895, 6.7668], [52.0875, 8.7506], [53.0758, 8.8073], [52.2775, 8.0419], [51.9625, 7.6256]].forEach(dest => {
             L.polyline([base, dest], { color: '#f59e0b', weight: 3, dashArray: '6, 6' }).addTo(mapInstance);
           });
@@ -464,15 +488,36 @@
       function renderDormirTab() {
         return `
           <div class="bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 rounded-2xl p-4 text-xs text-emerald-900 dark:text-emerald-200">
-            <strong>✓ 4 noches cubiertas (5 -> 9 dic).</strong> Todas las noches en la misma base sin mover maletas.
+            <strong>✓ 4 noches cubiertas (5 -> 9 dic) en Smartments Hauptbahnhof.</strong> Codigo de acceso directo sin recepcion fisica.
           </div>
           ${data.stays.map(s => `
-            <div class="bg-white dark:bg-[#141c2e] rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 space-y-2">
-              <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">${s.nights}</span>
+            <div class="bg-white dark:bg-[#141c2e] rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 space-y-2.5">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300">${s.nights}</span>
+                ${s.price ? `<span class="text-xs font-extrabold px-2.5 py-0.5 rounded-lg bg-slate-100 dark:bg-slate-800">${s.price}</span>` : ''}
+              </div>
               <h3 class="text-base font-extrabold">${s.name}</h3>
-              <p class="text-xs font-medium text-slate-500 dark:text-slate-400">${s.location}</p>
+              <p class="text-xs font-medium text-slate-500 dark:text-slate-400">📍 ${s.location}</p>
+
+              ${s.accessCode ? `
+                <div class="p-3 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30 flex items-center justify-between">
+                  <div>
+                    <div class="text-[10px] uppercase tracking-wider font-bold text-amber-800 dark:text-amber-300">Codigo de acceso</div>
+                    <div class="font-mono text-base font-extrabold text-amber-900 dark:text-amber-200 mt-0.5">${s.accessCode}</div>
+                  </div>
+                  <span class="text-xl">🔑</span>
+                </div>
+              ` : ''}
+
+              ${s.checkin || s.checkout ? `
+                <div class="grid grid-cols-2 gap-2 text-xs">
+                  ${s.checkin ? `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60"><div class="text-slate-400 text-[11px]">Check-in</div><div class="font-bold mt-0.5">${s.checkin}</div></div>` : ''}
+                  ${s.checkout ? `<div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60"><div class="text-slate-400 text-[11px]">Check-out</div><div class="font-bold mt-0.5">${s.checkout}</div></div>` : ''}
+                </div>
+              ` : ''}
+
               <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed pt-1">${s.notes}</p>
-              ${s.mapUrl ? `<div class="pt-2"><a href="${s.mapUrl}" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 px-3 py-1.5 rounded-xl">📍 Abrir Bielefeld en mapa</a></div>` : ''}
+              ${s.mapUrl ? `<div class="pt-1"><a href="${s.mapUrl}" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 px-3 py-1.5 rounded-xl">📍 Abrir en Google Maps</a></div>` : ''}
             </div>
           `).join('')}
         `;
@@ -484,7 +529,7 @@
           <section class="bg-white dark:bg-[#141c2e] rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 space-y-3">
             <div class="flex items-center justify-between">
               <h2 class="text-base font-extrabold">✈️ Vuelos · Air Europa</h2>
-              <span class="text-xs font-bold px-2.5 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-300">285 EUR total</span>
+              <span class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-lg bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-300">Ref: ${data.logistics.bookingRef}</span>
             </div>
             <div class="space-y-2.5">
               ${data.logistics.flights.map(f => `
@@ -496,7 +541,24 @@
                 </div>
               `).join('')}
             </div>
+
+            <!-- Tarjetas de embarque ida -->
+            <div class="pt-1">
+              <div class="text-xs font-extrabold text-slate-700 dark:text-slate-200 mb-2">🎫 Tarjetas de embarque Ida (UX1447 · Fila 28)</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                ${data.logistics.passengers.map(p => `
+                  <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/60 dark:border-slate-700/60 flex items-center justify-between">
+                    <div>
+                      <div class="font-bold text-slate-800 dark:text-slate-100">${p.name}</div>
+                      <div class="text-[11px] text-slate-500 dark:text-slate-400">${p.zone} · Sec ${p.sec} · ETKT ${p.ticket.slice(-4)}</div>
+                    </div>
+                    <span class="font-mono font-extrabold text-sm px-2.5 py-1 rounded-lg bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-300">${p.seat}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
           </section>
+
           <section class="bg-white dark:bg-[#141c2e] rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 space-y-3">
             <div class="flex items-center justify-between">
               <h2 class="text-base font-extrabold">🚗 Coche de alquiler · Avis</h2>
@@ -514,6 +576,7 @@
             </div>
             <a href="${car.mapUrl}" target="_blank" class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-500/10 px-3 py-2 rounded-xl">📍 Ver oficina Avis en mapa</a>
           </section>
+
           <section class="bg-white dark:bg-[#141c2e] rounded-2xl p-4 border border-slate-200/80 dark:border-slate-800 space-y-3">
             <h2 class="text-base font-extrabold">💡 Tips rapidos · Alemania</h2>
             <div class="space-y-2.5">
@@ -553,7 +616,6 @@
         document.getElementById('itemModal').classList.remove('hidden');
       }
 
-      // Listeners directos
       document.getElementById('bottomNav').addEventListener('click', (e) => {
         const btn = e.target.closest('.nav-btn');
         if (btn) switchTab(btn.getAttribute('data-tab'));
